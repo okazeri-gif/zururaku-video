@@ -31,6 +31,16 @@
   .remain strong { color: var(--orange-dark); font-size: 1.2em; }
   .player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
   .player iframe, .player > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .ctrl { display: flex; gap: 10px; margin: 10px 14px 0; }
+  .ctrl button {
+    flex: 1; padding: 11px 4px; border-radius: 12px; border: 2px solid var(--orange); background: #fff; color: var(--orange-dark);
+    font: inherit; font-size: 15px; font-weight: 800;
+  }
+  .ctrl button:active { background: var(--orange-pale); }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .nobar .head, .nobar .remain { display: none; }
+    .nobar .player { width: min(100%, calc((100vh - 64px) * 16 / 9)); margin: 0 auto; }
+  }
   .cta {
     position: relative; margin: 24px 14px 0; padding: 0 14px 26px; text-align: center; color: #fff; font-weight: 800;
     background: radial-gradient(circle at 50% 0, #ff8a3c 0, #ee4d2d 48%, #b81f05 100%);
@@ -50,8 +60,7 @@
   .cta .noskip {
     margin: 16px 0 18px; padding: 10px 8px 11px; border-radius: 12px; border: 2px solid #ffe45c; background: #7a1200; line-height: 1.5;
   }
-  .cta .noskip .h { font-size: clamp(18px, 5.6vw, 23px); font-weight: 900; color: #ffe45c; }
-  .cta .noskip .b { margin-top: 2px; font-size: clamp(13px, 3.8vw, 15px); font-weight: 700; }
+  .cta .noskip .h { font-size: clamp(17px, 5.2vw, 22px); font-weight: 900; color: #ffe45c; }
   .cta .why { margin-top: 16px; font-size: clamp(14px, 4vw, 16px); line-height: 1.7; font-weight: 700; }
   .cta .why b { color: #ffe45c; font-weight: 900; }
   .cta .also { margin-top: 10px; font-size: 13px; line-height: 1.6; font-weight: 600; opacity: .95; }
@@ -104,11 +113,14 @@
     </div>
     <p class="remain">このページが見られるのは、<strong id="remain"></strong>です</p>
     <div class="player"><div id="player"></div></div>
+    <div id="ctrl" class="ctrl" hidden>
+      <button id="back10" type="button">◀◀ 10秒戻る</button>
+      <button id="toggle" type="button">再生 / 一時停止</button>
+    </div>
     <div class="cta">
       <p class="only"><span class="s">動画を</span><span class="l"><em>最後まで</em>見た方限定</span></p>
       <div class="noskip">
-        <p class="h">⏩ 早送りはNGです</p>
-        <p class="b"><span class="nb">最初から最後まで、</span><span class="nb">しっかり見てください</span></p>
+        <p class="h"><span class="nb">最初から最後まで</span><span class="nb">動画をしっかりと</span><span class="nb">ご覧ください。</span></p>
       </div>
       <p class="lead">動画の中で発表する</p>
       <p class="key">「合言葉」</p>
@@ -158,11 +170,13 @@
 var CONFIG = {
   GAS_URL: 'https://script.google.com/macros/s/AKfycbx_VIB4YgS62CNX_5ns25PsT71Rh6W0Dg4OC0AvpI5zCQVnhiUtfU59KJDSoxcTjZqqpQ/exec',
   PROGRESS_SEC: 15,      // 再生中の位置を送る間隔（秒）
-  TIMEOUT_MS: 15000      // 「見てよいか」の問い合わせを待つ時間
+  TIMEOUT_MS: 15000,     // 「見てよいか」の問い合わせを待つ時間
+  NO_SEEKBAR: false      // true にすると、全員にシークバーなしのプレーヤーを出す。false の間は URL に nc=1 を付けた時だけ（お試し用）
 };
 
 var STORE_BID = 'zv_bid';
 var STORE_CONSULT = 'zv_consult';
+var STORE_POS = 'zv_pos';
 
 // ===== 小さな部品（テストで呼ぶ）=====
 
@@ -215,6 +229,17 @@ function expiredVariant(res) {
   return res && res.reopenUsed === false ? 'canReopen' : 'used';
 }
 
+/** シークバーなしのプレーヤーにするか。設定が true なら全員、false なら URL に nc=1 がある時だけ */
+function noSeekbar(search, config) {
+  return !!(config && config.NO_SEEKBAR) || new URLSearchParams(search).get('nc') === '1';
+}
+
+/** 続きから再生する位置（秒）。前回の位置の5秒手前。数字でない・10秒未満なら最初から */
+function resumeAt(saved) {
+  var n = Math.floor(Number(saved));
+  return isFinite(n) && n >= 10 ? n - 5 : 0;
+}
+
 function readSrc(search) {
   return (new URLSearchParams(search).get('src') || '').trim();
 }
@@ -257,6 +282,8 @@ function main() {
     sid: randomId()
   };
   var again = readAgain(search);
+  var nobar = noSeekbar(search, CONFIG);
+  var posTick = 0;
   var t0 = performance.now();
   var player = null;
   var playing = false;
@@ -365,6 +392,7 @@ function main() {
     progressTimer = setInterval(function () { if (playing) send('progress'); }, CONFIG.PROGRESS_SEC * 1000);
     tickTimer = setInterval(function () {
       if (info.consultSec > 0 && position() >= info.consultSec) showConsult();
+      if (nobar && ++posTick % 5 === 0) savePos(position());
     }, 1000);
   }
 
@@ -380,23 +408,35 @@ function main() {
     if (e.data === S.PLAYING) {
       if (!playing) { playing = true; send('play'); startTimers(); }
     } else if (e.data === S.PAUSED) {
-      if (playing) { playing = false; stopTimers(); send('pause'); }
+      if (playing) { playing = false; stopTimers(); send('pause'); savePos(position()); }
     } else if (e.data === S.ENDED) {
       playing = false;
       stopTimers();
       var d = 0;
       try { d = player.getDuration() || 0; } catch (err) { d = 0; }
       send('ended', d || position());
+      savePos(0);
       showConsult();
     }
     // BUFFERING（読み込み中・位置の移動中）は再生の続きとして扱う
   }
 
+  // シークバーなしの時は、どこまで見たかをこの端末に覚えておく（開き直しても続きから見られるように）
+  function savePos(pos) {
+    if (nobar) storeSet(storage, STORE_POS, String(Math.floor(pos || 0)));
+  }
+
   function loadPlayer(videoId) {
+    var vars = { playsinline: 1, rel: 0 };
+    if (nobar) {
+      vars.controls = 0; vars.fs = 0; vars.disablekb = 1;
+      var at = resumeAt(storeGet(storage, STORE_POS));
+      if (at > 0) vars.start = at;
+    }
     window.onYouTubeIframeAPIReady = function () {
       player = new YT.Player('player', {
         videoId: videoId,
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+        playerVars: vars,
         events: { onStateChange: onStateChange }
       });
     };
@@ -413,6 +453,16 @@ function main() {
     if (res.consultUrl) btn.href = res.consultUrl;
     btn.addEventListener('click', function () { send('consult'); });
     if (res.consultShown || storeGet(storage, STORE_CONSULT) === '1') showConsult();
+    if (nobar) {
+      document.getElementById('watch').classList.add('nobar');
+      document.getElementById('ctrl').hidden = false;
+      document.getElementById('back10').addEventListener('click', function () {
+        try { player.seekTo(Math.max(0, position() - 10), true); } catch (e) { /* まだ準備中 */ }
+      });
+      document.getElementById('toggle').addEventListener('click', function () {
+        try { if (playing) player.pauseVideo(); else player.playVideo(); } catch (e) { /* まだ準備中 */ }
+      });
+    }
     loadPlayer(res.videoId);
   }
 
@@ -420,7 +470,7 @@ function main() {
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden' && playing) send('progress');
   });
-  window.addEventListener('pagehide', function () { if (playing) send('progress'); });
+  window.addEventListener('pagehide', function () { if (playing) { send('progress'); savePos(position()); } });
 
   document.getElementById('retry').addEventListener('click', function () { check(1); });
   check(1);
