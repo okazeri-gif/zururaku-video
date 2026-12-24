@@ -32,18 +32,29 @@
   .player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
   .player iframe, .player > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .cta {
-    position: relative; margin: 34px 14px 0; padding: 34px 14px 18px; text-align: center; color: #fff; font-weight: 800;
+    position: relative; margin: 24px 14px 0; padding: 0 14px 26px; text-align: center; color: #fff; font-weight: 800;
     background: radial-gradient(circle at 50% 0, #ff8a3c 0, #ee4d2d 48%, #b81f05 100%);
     border: 4px solid #ffd54a; border-radius: 20px;
     box-shadow: 0 0 0 3px #b81f05, 0 10px 24px rgba(184, 31, 5, .38);
   }
   .cta p { margin: 0; }
   .cta .nb { display: inline-block; }
-  .cta .badge {
-    position: absolute; top: 0; left: 50%; transform: translate(-50%, -58%); white-space: nowrap;
-    padding: 5px 18px; border-radius: 999px; border: 2px solid #fff; color: #8a1500; font-size: 14px;
-    background: linear-gradient(180deg, #fff3b0 0, #ffd54a 50%, #f5b301 100%); box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+  .cta .only {
+    margin: 0 -14px; padding: 14px 6px 15px; color: #8a1500; font-weight: 900; line-height: 1.25;
+    background: linear-gradient(180deg, #fff6c7 0, #ffd54a 52%, #f5b301 100%); border-radius: 15px 15px 0 0;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .28);
   }
+  .cta .only .s { display: block; font-size: clamp(17px, 5.2vw, 22px); }
+  .cta .only .l { display: block; font-size: clamp(26px, calc((100vw - 56px) / 9.2), 42px); white-space: nowrap; }
+  .cta .only .l em { font-style: normal; color: #d01200; }
+  .cta .noskip {
+    margin: 16px 0 18px; padding: 10px 8px 11px; border-radius: 12px; border: 2px solid #ffe45c; background: #7a1200; line-height: 1.5;
+  }
+  .cta .noskip .h { font-size: clamp(18px, 5.6vw, 23px); font-weight: 900; color: #ffe45c; }
+  .cta .noskip .b { margin-top: 2px; font-size: clamp(13px, 3.8vw, 15px); font-weight: 700; }
+  .cta .why { margin-top: 16px; font-size: clamp(14px, 4vw, 16px); line-height: 1.7; font-weight: 700; }
+  .cta .why b { color: #ffe45c; font-weight: 900; }
+  .cta .also { margin-top: 10px; font-size: 13px; line-height: 1.6; font-weight: 600; opacity: .95; }
   .cta .lead { font-size: 17px; line-height: 1.5; }
   .cta .key {
     font-size: clamp(38px, 13vw, 56px); line-height: 1.25; font-weight: 900; color: #ffe45c; letter-spacing: .02em;
@@ -59,6 +70,13 @@
   .cta .gift .name { margin-top: 8px; font-size: clamp(23px, 7.4vw, 32px); line-height: 1.35; font-weight: 900; color: var(--orange-dark); }
   .cta .gift .name span { background: linear-gradient(transparent 62%, #ffe45c 62%); }
   .cta .gift .give { margin-top: 6px; font-size: 18px; }
+  .cta .line {
+    display: block; margin-top: 18px; padding: 15px 8px 16px; border-radius: 16px; border: 3px solid #fff; background: #06c755; color: #fff;
+    font-size: clamp(20px, 6.2vw, 27px); line-height: 1.35; font-weight: 900; text-decoration: none; text-shadow: 0 1px 3px rgba(0, 70, 25, .55);
+    box-shadow: 0 6px 0 #04853a, 0 12px 20px rgba(0, 0, 0, .35);
+  }
+  .cta .line .s { display: block; font-size: .78em; }
+  .cta .line:active { transform: translateY(4px); box-shadow: 0 2px 0 #04853a; }
   @keyframes ctaBob { 50% { transform: translateY(6px); } }
   @media (prefers-reduced-motion: reduce) { .cta .arrow { animation: none; } }
   .consult { margin: 24px 16px 0; text-align: center; }
@@ -87,8 +105,12 @@
     <p class="remain">このページが見られるのは、<strong id="remain"></strong>です</p>
     <div class="player"><div id="player"></div></div>
     <div class="cta">
-      <p class="badge">最後まで見た方限定</p>
-      <p class="lead">動画の最後に出てくる</p>
+      <p class="only"><span class="s">動画を</span><span class="l"><em>最後まで</em>見た方限定</span></p>
+      <div class="noskip">
+        <p class="h">⏩ 早送りはNGです</p>
+        <p class="b"><span class="nb">最初から最後まで、</span><span class="nb">しっかり見てください</span></p>
+      </div>
+      <p class="lead">動画の中で発表する</p>
       <p class="key">「合言葉」</p>
       <p class="do">を<span class="nb">LINEに</span><span class="nb">送ってください！</span></p>
       <div class="arrow" aria-hidden="true"></div>
@@ -97,6 +119,10 @@
         <p class="name"><span class="nb">利益が跳ねる</span><br><span class="nb">高額商品10選</span></p>
         <p class="give">をプレゼントします！</p>
       </div>
+      <p class="why"><span class="nb">売れる商品だけ知っても、</span><br><b><span class="nb">売り方がわからなければ、</span><span class="nb">稼げません。</span></b><br><span class="nb">だから、最後まで見た方だけに</span><span class="nb">お渡しします。</span></p>
+      <p class="also"><span class="nb">合言葉を送ってくれた方には、</span><span class="nb">無料の個別相談のご案内も</span><span class="nb">お届けします。</span></p>
+      <!-- LINEのトーク一覧を開く。登録先のLINEアカウントは人によって違うことがあるので、特定のアカウントのIDは書かない -->
+      <a class="line" href="https://line.me/R/nv/chat"><span class="s">💬 LINEへ戻って</span>すぐに合言葉を送る &#9654;&#xFE0E;</a>
     </div>
     <div id="consult" class="consult" hidden>
       <a id="consultBtn" class="btn" href="#">個別相談の日程を選ぶ</a>
