@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>「ズルラク海外物販」完全攻略動画</title>
 <style>
   :root {
@@ -37,6 +39,13 @@
     font: inherit; font-size: 15px; font-weight: 800;
   }
   .ctrl button:active { background: var(--orange-pale); }
+  .speed { display: flex; align-items: center; gap: 8px; margin: 10px 14px 0; }
+  .speed span { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .speed button {
+    flex: 1; padding: 9px 2px; border-radius: 12px; border: 2px solid var(--orange); background: #fff; color: var(--orange-dark);
+    font: inherit; font-size: 15px; font-weight: 800;
+  }
+  .speed button[aria-pressed="true"] { background: var(--orange); color: #fff; }
   @media (orientation: landscape) and (max-height: 520px) {
     .nobar .head, .nobar .remain { display: none; }
     .nobar .player { width: min(100%, calc((100vh - 64px) * 16 / 9)); margin: 0 auto; }
@@ -116,6 +125,12 @@
     <div id="ctrl" class="ctrl" hidden>
       <button id="back10" type="button">◀◀ 10秒戻る</button>
       <button id="toggle" type="button">再生 / 一時停止</button>
+    </div>
+    <div id="speed" class="speed" role="group" aria-label="再生スピード" hidden>
+      <span>再生スピード</span>
+      <button type="button" data-rate="1" aria-pressed="true">1倍</button>
+      <button type="button" data-rate="1.25" aria-pressed="false">1.25倍</button>
+      <button type="button" data-rate="1.5" aria-pressed="false">1.5倍</button>
     </div>
     <div class="cta">
       <p class="only"><span class="s">動画を</span><span class="l"><em>最後まで</em>見た方限定</span></p>
@@ -432,6 +447,13 @@ function main() {
     try { player.unloadModule('cc'); } catch (e) { /* 同上 */ }
   }
 
+  // 再生スピード。ボタンの色は、押した値ではなくプレーヤーが実際に変わった値に合わせる
+  function markRate(rate) {
+    document.querySelectorAll('#speed button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === rate));
+    });
+  }
+
   function loadPlayer(videoId) {
     var vars = { playsinline: 1, rel: 0 };
     if (nobar) {
@@ -443,7 +465,8 @@ function main() {
       player = new YT.Player('player', {
         videoId: videoId,
         playerVars: vars,
-        events: { onStateChange: onStateChange, onReady: hideCaptions, onApiChange: hideCaptions }
+        events: { onStateChange: onStateChange, onReady: hideCaptions, onApiChange: hideCaptions,
+          onPlaybackRateChange: function (e) { markRate(e.data); } }
       });
     };
     var s = document.createElement('script');
@@ -469,6 +492,12 @@ function main() {
         try { if (playing) player.pauseVideo(); else player.playVideo(); } catch (e) { /* まだ準備中 */ }
       });
     }
+    document.getElementById('speed').hidden = false;
+    document.querySelectorAll('#speed button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        try { player.setPlaybackRate(Number(b.dataset.rate)); } catch (e) { /* まだ準備中 */ }
+      });
+    });
     loadPlayer(res.videoId);
   }
 
