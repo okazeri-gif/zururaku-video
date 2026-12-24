@@ -171,7 +171,7 @@ var CONFIG = {
   GAS_URL: 'https://script.google.com/macros/s/AKfycbx_VIB4YgS62CNX_5ns25PsT71Rh6W0Dg4OC0AvpI5zCQVnhiUtfU59KJDSoxcTjZqqpQ/exec',
   PROGRESS_SEC: 15,      // 再生中の位置を送る間隔（秒）
   TIMEOUT_MS: 15000,     // 「見てよいか」の問い合わせを待つ時間
-  NO_SEEKBAR: false      // true にすると、全員にシークバーなしのプレーヤーを出す。false の間は URL に nc=1 を付けた時だけ（お試し用）
+  NO_SEEKBAR: true       // true＝全員にシークバーなしのプレーヤーを出す（12/24 ゼリのスマホで確認）。false にすると URL に nc=1 を付けた時だけ
 };
 
 var STORE_BID = 'zv_bid';
@@ -426,6 +426,12 @@ function main() {
     if (nobar) storeSet(storage, STORE_POS, String(Math.floor(pos || 0)));
   }
 
+  // 字幕を出さない（シークバーなしだと、見る人が自分で字幕を消せないため）
+  function hideCaptions() {
+    try { player.unloadModule('captions'); } catch (e) { /* 無くても再生は続ける */ }
+    try { player.unloadModule('cc'); } catch (e) { /* 同上 */ }
+  }
+
   function loadPlayer(videoId) {
     var vars = { playsinline: 1, rel: 0 };
     if (nobar) {
@@ -437,7 +443,7 @@ function main() {
       player = new YT.Player('player', {
         videoId: videoId,
         playerVars: vars,
-        events: { onStateChange: onStateChange }
+        events: { onStateChange: onStateChange, onReady: hideCaptions, onApiChange: hideCaptions }
       });
     };
     var s = document.createElement('script');
