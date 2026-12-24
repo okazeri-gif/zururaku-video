@@ -27,11 +27,40 @@
   .head { background: var(--orange); color: #fff; text-align: center; padding: 24px 16px 20px; }
   .head .lead { margin: 0; font-size: 15px; font-weight: 700; }
   .head h1 { margin: 4px 0 0; font-size: 22px; line-height: 1.4; }
-  .remain { margin: 16px; padding: 10px 12px; text-align: center; background: var(--orange-pale); border-radius: 8px; font-size: 15px; }
-  .remain strong { color: var(--orange-dark); font-size: 18px; }
+  .remain { margin: 16px; padding: 10px 8px; text-align: center; background: var(--orange-pale); border-radius: 8px; font-size: clamp(11px, 3.5vw, 15px); white-space: nowrap; }
+  .remain strong { color: var(--orange-dark); font-size: 1.2em; }
   .player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
   .player iframe, .player > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .guide { margin: 20px 16px 0; font-size: 16px; }
+  .cta {
+    position: relative; margin: 34px 14px 0; padding: 34px 14px 18px; text-align: center; color: #fff; font-weight: 800;
+    background: radial-gradient(circle at 50% 0, #ff8a3c 0, #ee4d2d 48%, #b81f05 100%);
+    border: 4px solid #ffd54a; border-radius: 20px;
+    box-shadow: 0 0 0 3px #b81f05, 0 10px 24px rgba(184, 31, 5, .38);
+  }
+  .cta p { margin: 0; }
+  .cta .nb { display: inline-block; }
+  .cta .badge {
+    position: absolute; top: 0; left: 50%; transform: translate(-50%, -58%); white-space: nowrap;
+    padding: 5px 18px; border-radius: 999px; border: 2px solid #fff; color: #8a1500; font-size: 14px;
+    background: linear-gradient(180deg, #fff3b0 0, #ffd54a 50%, #f5b301 100%); box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+  }
+  .cta .lead { font-size: 17px; line-height: 1.5; }
+  .cta .key {
+    font-size: clamp(38px, 13vw, 56px); line-height: 1.25; font-weight: 900; color: #ffe45c; letter-spacing: .02em;
+    text-shadow: 0 3px 0 #8a1500, 0 5px 12px rgba(0, 0, 0, .35);
+  }
+  .cta .do { font-size: clamp(20px, 6.2vw, 26px); line-height: 1.4; font-weight: 900; }
+  .cta .arrow {
+    width: 0; height: 0; margin: 12px auto; border: 17px solid transparent; border-top-color: #ffe45c; border-bottom: 0;
+    animation: ctaBob 1.2s ease-in-out infinite;
+  }
+  .cta .gift { padding: 16px 10px 18px; border-radius: 14px; background: #fff; color: var(--text); box-shadow: inset 0 0 0 2px #ffd54a; }
+  .cta .gift .label { display: inline-block; padding: 2px 14px; border-radius: 999px; background: var(--orange-dark); color: #fff; font-size: 14px; }
+  .cta .gift .name { margin-top: 8px; font-size: clamp(23px, 7.4vw, 32px); line-height: 1.35; font-weight: 900; color: var(--orange-dark); }
+  .cta .gift .name span { background: linear-gradient(transparent 62%, #ffe45c 62%); }
+  .cta .gift .give { margin-top: 6px; font-size: 18px; }
+  @keyframes ctaBob { 50% { transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .cta .arrow { animation: none; } }
   .consult { margin: 24px 16px 0; text-align: center; }
   .btn {
     display: block; padding: 16px; border-radius: 999px; background: var(--orange); color: #fff;
@@ -57,7 +86,18 @@
     </div>
     <p class="remain">このページが見られるのは、<strong id="remain"></strong>です</p>
     <div class="player"><div id="player"></div></div>
-    <p class="guide">動画の最後に出てくる「合言葉」を、LINEに送ってください。<br>⑤の「利益が跳ねる高額商品10選」をお送りします。</p>
+    <div class="cta">
+      <p class="badge">最後まで見た方限定</p>
+      <p class="lead">動画の最後に出てくる</p>
+      <p class="key">「合言葉」</p>
+      <p class="do">を<span class="nb">LINEに</span><span class="nb">送ってください！</span></p>
+      <div class="arrow" aria-hidden="true"></div>
+      <div class="gift">
+        <p class="label">🎁 5大特典の⑤</p>
+        <p class="name"><span class="nb">利益が跳ねる</span><br><span class="nb">高額商品10選</span></p>
+        <p class="give">をプレゼントします！</p>
+      </div>
+    </div>
     <div id="consult" class="consult" hidden>
       <a id="consultBtn" class="btn" href="#">個別相談の日程を選ぶ</a>
       <p class="note">申込のご案内は、このページが見られるあいだだけです</p>
