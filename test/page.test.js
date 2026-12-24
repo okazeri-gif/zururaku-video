@@ -94,3 +94,19 @@ test('uid が要る画面の文言が入っている', () => {
   assert.ok(HTML.includes('このページは、LINEに届いたリンクから開いてください。'));
   assert.ok(HTML.includes("res.status === 'needUid'"));
 });
+
+test('シークバーなし: 設定が false の間は nc=1 の時だけ', () => {
+  const { noSeekbar } = load();
+  assert.equal(noSeekbar('?src=taisei&uid=a', { NO_SEEKBAR: false }), false);
+  assert.equal(noSeekbar('?src=taisei&uid=a&nc=1', { NO_SEEKBAR: false }), true);
+  assert.equal(noSeekbar('?src=taisei&uid=a&nc=0', { NO_SEEKBAR: true }), true);
+});
+
+test('続きから再生: 前回の5秒手前。10秒未満・数字でない時は最初から', () => {
+  const { resumeAt } = load();
+  assert.equal(resumeAt('1200'), 1195);
+  assert.equal(resumeAt('10'), 5);
+  assert.equal(resumeAt('9'), 0);
+  assert.equal(resumeAt(null), 0);
+  assert.equal(resumeAt('abc'), 0);
+});
