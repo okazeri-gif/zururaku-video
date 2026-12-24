@@ -32,7 +32,7 @@
   .player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
   .player iframe, .player > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .cta {
-    position: relative; margin: 24px 14px 0; padding: 0 14px 18px; text-align: center; color: #fff; font-weight: 800;
+    position: relative; margin: 24px 14px 0; padding: 0 14px 26px; text-align: center; color: #fff; font-weight: 800;
     background: radial-gradient(circle at 50% 0, #ff8a3c 0, #ee4d2d 48%, #b81f05 100%);
     border: 4px solid #ffd54a; border-radius: 20px;
     box-shadow: 0 0 0 3px #b81f05, 0 10px 24px rgba(184, 31, 5, .38);
@@ -70,6 +70,13 @@
   .cta .gift .name { margin-top: 8px; font-size: clamp(23px, 7.4vw, 32px); line-height: 1.35; font-weight: 900; color: var(--orange-dark); }
   .cta .gift .name span { background: linear-gradient(transparent 62%, #ffe45c 62%); }
   .cta .gift .give { margin-top: 6px; font-size: 18px; }
+  .cta .line {
+    display: block; margin-top: 18px; padding: 15px 8px 16px; border-radius: 16px; border: 3px solid #fff; background: #06c755; color: #fff;
+    font-size: clamp(20px, 6.2vw, 27px); line-height: 1.35; font-weight: 900; text-decoration: none; text-shadow: 0 1px 3px rgba(0, 70, 25, .55);
+    box-shadow: 0 6px 0 #04853a, 0 12px 20px rgba(0, 0, 0, .35);
+  }
+  .cta .line .s { display: block; font-size: .78em; }
+  .cta .line:active { transform: translateY(4px); box-shadow: 0 2px 0 #04853a; }
   @keyframes ctaBob { 50% { transform: translateY(6px); } }
   @media (prefers-reduced-motion: reduce) { .cta .arrow { animation: none; } }
   .consult { margin: 24px 16px 0; text-align: center; }
@@ -114,6 +121,8 @@
       </div>
       <p class="why"><span class="nb">売れる商品だけ知っても、</span><br><b><span class="nb">売り方がわからなければ、</span><span class="nb">稼げません。</span></b><br><span class="nb">だから、最後まで見た方だけに</span><span class="nb">お渡しします。</span></p>
       <p class="also"><span class="nb">合言葉を送ってくれた方には、</span><span class="nb">無料の個別相談のご案内も</span><span class="nb">お届けします。</span></p>
+      <!-- LINEのトーク一覧を開く。登録先のLINEアカウントは人によって違うことがあるので、特定のアカウントのIDは書かない -->
+      <a class="line" href="https://line.me/R/nv/chat"><span class="s">💬 LINEへ戻って</span>すぐに合言葉を送る &#9654;&#xFE0E;</a>
     </div>
     <div id="consult" class="consult" hidden>
       <a id="consultBtn" class="btn" href="#">個別相談の日程を選ぶ</a>
