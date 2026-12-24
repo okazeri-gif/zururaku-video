@@ -110,3 +110,8 @@ test('続きから再生: 前回の5秒手前。10秒未満・数字でない時
   assert.equal(resumeAt(null), 0);
   assert.equal(resumeAt('abc'), 0);
 });
+
+test('再生スピード: 1倍・1.25倍・1.5倍のボタンがあり、最初は1倍', () => {
+  const buttons = [...HTML.matchAll(/data-rate="([\d.]+)" aria-pressed="(true|false)"/g)].map(m => [m[1], m[2]]);
+  assert.deepEqual(buttons, [['1', 'true'], ['1.25', 'false'], ['1.5', 'false']]);
+});
