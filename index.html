@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>「ズルラク海外物販」完全攻略動画</title>
@@ -33,6 +37,8 @@
   .remain strong { color: var(--orange-dark); font-size: 1.2em; }
   .player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
   .player iframe, .player > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .player::before { content: '動画を準備しています…'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; font-weight: 700; }
+  .pending .remain { visibility: hidden; }
   .ctrl { display: flex; gap: 10px; margin: 10px 14px 0; }
   .ctrl button {
     flex: 1; padding: 11px 4px; border-radius: 12px; border: 2px solid var(--orange); background: #fff; color: var(--orange-dark);
@@ -192,6 +198,7 @@ var CONFIG = {
 var STORE_BID = 'zv_bid';
 var STORE_CONSULT = 'zv_consult';
 var STORE_POS = 'zv_pos';
+var STORE_EXPIRED = 'zv_expired';   // この端末で「期限切れ」と出た視聴者ID（次に開いた時、動画の画面を先に出さないため）
 
 // ===== 小さな部品（テストで呼ぶ）=====
 
@@ -232,6 +239,14 @@ function readUid(search) {
   var u = (new URLSearchParams(search).get('uid') || '').trim();
   if (!u || u.indexOf('userParamId') >= 0 || u.indexOf('#') >= 0) return '';
   return u;
+}
+
+/**
+ * 問い合わせの返事を待つ間、動画の画面（見出しと案内）を先に出すか。
+ * この端末で前に「期限切れ」と出た人には出さない（再公開のURLで開いた時は出す）
+ */
+function showWatchFirst(expiredFor, viewerId, again) {
+  return again || !expiredFor || expiredFor !== viewerId;
 }
 
 /** again=1 …「LINEに『動画視聴希望』と送った人」に届くURLの合図（実装指示_85） */
@@ -297,6 +312,9 @@ function main() {
     sid: randomId()
   };
   var again = readAgain(search);
+  var viewerId = base.uid || base.bid;
+  var ytReady = false;
+  var pendingVideo = null;
   var nobar = noSeekbar(search, CONFIG);
   var posTick = 0;
   var t0 = performance.now();
@@ -336,12 +354,18 @@ function main() {
   }
 
   function check(retries) {
-    show('loading');
+    // 返事を待つ間（数秒）に白い画面を見せない。見出しと案内を先に出し、動画の枠だけ「準備しています」にする
+    if (showWatchFirst(storeGet(storage, STORE_EXPIRED), viewerId, again)) {
+      document.getElementById('watch').classList.add('pending');
+      show('watch');
+    } else {
+      show('loading');
+    }
     fetchWithTimeout(query()).then(function (res) {
       if (!res || !res.ok) throw new Error((res && res.error) || 'bad_response');
-      if (res.status === 'open' && res.videoId) startWatch(res);
+      if (res.status === 'open' && res.videoId) { storeSet(storage, STORE_EXPIRED, ''); startWatch(res); }
       else if (res.status === 'needUid') show('needUid');
-      else showExpired(expiredVariant(res));
+      else { storeSet(storage, STORE_EXPIRED, viewerId); showExpired(expiredVariant(res)); }
     }).catch(function () {
       if (retries > 0) setTimeout(function () { check(retries - 1); }, 1500);
       else show('error');
@@ -461,7 +485,8 @@ function main() {
       var at = resumeAt(storeGet(storage, STORE_POS));
       if (at > 0) vars.start = at;
     }
-    window.onYouTubeIframeAPIReady = function () {
+    pendingVideo = function () {
+      pendingVideo = null;
       player = new YT.Player('player', {
         videoId: videoId,
         playerVars: vars,
@@ -469,13 +494,21 @@ function main() {
           onPlaybackRateChange: function (e) { markRate(e.data); } }
       });
     };
+    if (ytReady) pendingVideo();
+  }
+
+  // YouTubeのプレーヤーの部品は、問い合わせの返事を待たずに先に読み込んでおく
+  function preloadPlayerApi() {
+    window.onYouTubeIframeAPIReady = function () { ytReady = true; if (pendingVideo) pendingVideo(); };
     var s = document.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
     document.head.appendChild(s);
   }
 
   function startWatch(res) {
     info = res;
+    document.getElementById('watch').classList.remove('pending');
     show('watch');
     startCountdown(res.remainingMs);
     var btn = document.getElementById('consultBtn');
@@ -508,6 +541,7 @@ function main() {
   window.addEventListener('pagehide', function () { if (playing) { send('progress'); savePos(position()); } });
 
   document.getElementById('retry').addEventListener('click', function () { check(1); });
+  preloadPlayerApi();
   check(1);
 }
 

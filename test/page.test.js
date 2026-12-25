@@ -115,3 +115,12 @@ test('再生スピード: 1倍・1.25倍・1.5倍のボタンがあり、最初�
   const buttons = [...HTML.matchAll(/data-rate="([\d.]+)" aria-pressed="(true|false)"/g)].map(m => [m[1], m[2]]);
   assert.deepEqual(buttons, [['1', 'true'], ['1.25', 'false'], ['1.5', 'false']]);
 });
+
+test('返事を待つ間に動画の画面を先に出すか: 前に期限切れと出た本人には出さない', () => {
+  const { showWatchFirst } = load();
+  assert.equal(showWatchFirst(null, 'u1', false), true);
+  assert.equal(showWatchFirst('', 'u1', false), true);
+  assert.equal(showWatchFirst('u1', 'u1', false), false);
+  assert.equal(showWatchFirst('u2', 'u1', false), true);
+  assert.equal(showWatchFirst('u1', 'u1', true), true);
+});
